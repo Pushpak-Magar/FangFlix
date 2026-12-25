@@ -1,4 +1,13 @@
 from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
+
+
+class MovieCreate(BaseModel):
+    title: str
+    genre: str
+    release_year: int
+    duration: int
+    
 
 app = FastAPI()
 
@@ -43,5 +52,31 @@ def get_movie_by_id(movie_id: int):
 
 
 
+@app.post("/movies", status_code=201)
+def add_movie(movie: MovieCreate):
+    
+    movie_data = movie.model_dump()
+
+    highest_id = max((m["id"] for m in movies), default=0)
+
+    movie_data["id"] = highest_id + 1
+
+    movies.append(movie_data)
+
+    return movie_data
+
+@app.put("/movies/{movie_id}")
+def update_movie(movie_id: int, movie: MovieCreate):
+    for existing_movie in movies:
+        if movie_id  == existing_movie["id"]:
+            movie_data  = movie.model_dump()
+            existing_movie.update(movie_data)
+            return existing_movie
+        
+    
+    raise HTTPException(status_code=404, detail="Movie not found")
+            
+  
+    
             
     
