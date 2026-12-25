@@ -75,8 +75,20 @@ def update_movie(movie_id: int, movie: MovieCreate):
         
     
     raise HTTPException(status_code=404, detail="Movie not found")
+
+@app.delete("/movies/{movie_id}")
+def delete_movie(movie_id: int):
+    for each_movie in movies:
+        if movie_id == each_movie["id"]:
+            movies.remove(each_movie)  
+            return {"message":"Movie deleted Successfully"}
+        
+    raise HTTPException(status_code=404, detail= "Movie not found")
+
+
             
-  
+                 
+   
     
             
     
