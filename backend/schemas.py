@@ -10,5 +10,7 @@ class MovieCreate(BaseModel):
 
 class MovieResponse(MovieCreate):
     id: int
+    video_path: str | None = None
+    poster_path: str | None = None
 
     model_config = ConfigDict(from_attributes=True)

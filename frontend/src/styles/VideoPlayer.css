@@ -1,0 +1,451 @@
+.ffp {
+  --red: #ff0037;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  isolation: isolate;
+  color: white;
+  background: #000;
+  overflow: hidden;
+  user-select: none;
+  font:
+    500 16px/1.35 system-ui,
+    sans-serif;
+  outline: none;
+  container-type: inline-size;
+}
+.ffp * {
+  box-sizing: border-box;
+}
+.ffp video {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.ffp video::cue {
+  color: var(--cc-color);
+  font-size: var(--cc-size);
+  background-color: rgb(0 0 0 / var(--cc-shade));
+}
+.ffp button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  position: relative;
+  width: 44px;
+  height: 44px;
+  background: transparent;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  padding: 0;
+  cursor: pointer;
+  font: inherit;
+  transition:
+    background 0.18s,
+    transform 0.18s;
+}
+.ffp button:hover {
+  background: #ffffff20;
+  transform: scale(1.06);
+}
+.ffp button:active {
+  transform: scale(0.95);
+}
+.ffp :focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+.ffp button svg {
+  width: clamp(23px, 2.1cqw, 32px);
+  height: auto;
+  stroke-width: 2;
+}
+.ffp small {
+  position: absolute;
+  font: 700 clamp(8px, 0.75cqw, 11px) system-ui;
+}
+.ffp-top,
+.ffp-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  padding-inline: 3%;
+  pointer-events: none;
+  transition:
+    opacity 0.3s,
+    transform 0.3s;
+}
+.ffp-top {
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: linear-gradient(#000c, transparent);
+  padding-block: max(18px, env(safe-area-inset-top)) 8%;
+}
+.ffp-top strong {
+  font-size: clamp(17px, 2cqw, 30px);
+  padding-left: 18px;
+  border-left: 1px solid #fffc;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-right: auto;
+}
+.ffp-top img {
+  width: clamp(140px, 15cqw, 220px);
+  display: block;
+}
+.ffp-bottom {
+  bottom: 0;
+  padding-block: 10% max(18px, env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, #000a 52%, #000e);
+}
+.ffp-row,
+.ffp-top button,
+.ffp-seek,
+.ffp-menu {
+  pointer-events: auto;
+}
+.ffp-row {
+  display: flex;
+  align-items: center;
+  gap: clamp(4px, 1.6cqw, 30px);
+}
+.ffp-gap {
+  flex: 1;
+}
+.ffp-time,
+.ffp-tip {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ffp-time {
+  font-size: clamp(12px, 1.2cqw, 19px);
+}
+.ffp-volume {
+  width: clamp(65px, 8cqw, 128px);
+  accent-color: white;
+  cursor: pointer;
+}
+.ffp-rate {
+  font-weight: 600 !important;
+}
+.ffp-seek {
+  height: 30px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.ffp-track {
+  position: absolute;
+  inset-inline: 0;
+  height: 5px;
+  background: #ffffff40;
+  overflow: hidden;
+  border-radius: 6px;
+  transition: height 0.15s;
+}
+.ffp-seek:hover .ffp-track {
+  height: 7px;
+}
+.ffp-track i,
+.ffp-track b {
+  position: absolute;
+  height: 100%;
+  background: #ffffff66;
+}
+.ffp-track b {
+  left: 0;
+  background: var(--red);
+}
+.ffp-seek input {
+  width: 100%;
+  height: 100%;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  position: relative;
+  margin: 0;
+}
+.ffp-seek input::-webkit-slider-thumb {
+  appearance: none;
+  background: var(--red);
+  box-shadow: 0 0 15px #ff0037b0;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+}
+.ffp-seek input::-moz-range-thumb {
+  border: none;
+  background: var(--red);
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+}
+.ffp-tip {
+  position: absolute;
+  bottom: 100%;
+  transform: translateX(-50%);
+  background: #121216ed;
+  border-radius: 7px;
+  padding: 5px 10px;
+  font-size: 14px;
+}
+.ffp-quiet:not(:has(:focus-visible)) :is(.ffp-top, .ffp-bottom) {
+  opacity: 0;
+  transform: translateY(5px);
+}
+.ffp-quiet:not(:has(:focus-visible)) :is(.ffp-top, .ffp-bottom) * {
+  pointer-events: none;
+}
+.ffp-quiet video {
+  cursor: none;
+}
+.ffp-menu {
+  position: absolute;
+  bottom: 112px;
+  right: 3%;
+  width: min(330px, 94%);
+  max-height: calc(100dvh - 138px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  color-scheme: dark;
+  background: #121218f5;
+  backdrop-filter: blur(14px);
+  border: 1px solid #ffffff25;
+  border-radius: 16px;
+  box-shadow: 0 12px 40px #0009;
+  padding: 10px 16px;
+  font-size: 14px;
+}
+.ffp-menu > div,
+.ffp-menu label,
+.ffp-menu > button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  border-radius: 6px;
+}
+.ffp-menu > div {
+  font-size: 18px;
+  border-bottom: 1px solid #ffffff24;
+  margin-bottom: 6px;
+}
+.ffp-menu p {
+  color: #ccc;
+  margin: 12px 0;
+}
+.ffp-menu select {
+  max-width: 58%;
+  font: inherit;
+  color: #fff;
+  background: #303039;
+  border: 0;
+  padding: 7px;
+  border-radius: 6px;
+}
+.ffp-file {
+  position: relative;
+  color: #ff6685;
+  cursor: pointer;
+}
+.ffp-file input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.ffp-file:focus-within {
+  outline: 2px solid var(--red);
+}
+.ffp-pulse,
+.ffp-spinner,
+.ffp-error {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+.ffp-pulse {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 4px;
+  min-width: clamp(78px, 9cqw, 125px);
+  aspect-ratio: 1;
+  padding: 12px;
+  background: #06060988;
+  border: 1px solid #ffffff55;
+  border-radius: 50%;
+  font-size: clamp(15px, 1.6cqw, 24px);
+  font-weight: 650;
+  animation: ffp-flash 0.79s both;
+}
+.ffp-pulse svg {
+  width: clamp(28px, 3cqw, 48px);
+  height: auto;
+}
+.ffp-pulse.left {
+  left: 21%;
+}
+.ffp-pulse.right {
+  left: 79%;
+}
+.ffp-pulse::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid #ffffff90;
+  border-radius: 50%;
+  animation: ffp-wave 0.76s both;
+}
+.ffp-spinner {
+  width: 48px;
+  height: 48px;
+  color: var(--red);
+  animation: ffp-spin 0.9s linear infinite;
+}
+.ffp-error {
+  text-align: center;
+  background: #101014df;
+  border-radius: 12px;
+  padding: 15px;
+}
+@keyframes ffp-flash {
+  0% {
+    opacity: 0;
+    scale: 0.78;
+  }
+  20%,
+  55% {
+    opacity: 1;
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.13;
+  }
+}
+@keyframes ffp-wave {
+  to {
+    opacity: 0;
+    scale: 1.38;
+  }
+}
+@keyframes ffp-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+@container (max-width:850px) {
+  .ffp-row {
+    gap: 4px;
+  }
+  .ffp .ffp-pip {
+    display: none;
+  }
+  .ffp-top {
+    gap: 6px;
+  }
+  .ffp-top strong {
+    padding-left: 10px;
+  }
+}
+@container (max-width:660px) {
+  .ffp .ffp-rate,
+  .ffp .ffp-volume,
+  .ffp-top img {
+    display: none;
+  }
+  .ffp-row {
+    gap: 0;
+    justify-content: space-between;
+  }
+  .ffp-row button {
+    width: clamp(34px, 10cqw, 44px);
+  }
+  .ffp-time {
+    position: absolute;
+    right: 3%;
+    bottom: 94px;
+    text-shadow: 0 1px 4px black;
+  }
+  .ffp-top {
+    padding-top: 8px;
+  }
+  .ffp-bottom {
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+  }
+  .ffp-gap {
+    display: none;
+  }
+  .ffp-menu {
+    z-index: 2;
+  }
+}
+.ffp.ffp-mini {
+  position: absolute;
+}
+.ffp-mini .ffp-top {
+  padding: 0 2% 8%;
+}
+.ffp-mini .ffp-bottom {
+  padding: 6% 2% 2px;
+}
+.ffp-mini .ffp-time,
+.ffp-mini .ffp-menu {
+  display: none;
+}
+.ffp-mini .ffp-seek {
+  margin: 0;
+  height: 20px;
+}
+.ffp-mini .ffp-row button:nth-of-type(n + 5) {
+  display: none;
+}
+.ffp-mini .ffp-row {
+  justify-content: center;
+  gap: 10px;
+}
+.ffp-mini .ffp-top strong {
+  font-size: 14px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ffp *,
+  .ffp *::before {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+.ffp-menu input[type="range"] {
+  accent-color: var(--red);
+  max-width: 60%;
+}
+.ffp-mini .ffp-pulse {
+  min-width: 54px;
+  padding: 4px;
+  font-size: 12px;
+}
+.ffp-mini .ffp-pulse svg {
+  width: 21px;
+}
+.ffp .ffp-menu {
+  max-height: calc(100dvh - 132px);
+}
+.ffp .ffp-menu button {
+  transform: none;
+}
+.ffp .ffp-pulse {
+  pointer-events: none;
+}

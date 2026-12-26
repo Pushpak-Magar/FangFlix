@@ -2,12 +2,15 @@
 
 import os
 import shutil
+from io import BytesIO
 from pathlib import Path
 from uuid import uuid4
 
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
+from PIL import Image
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -24,7 +27,26 @@ if not video_folder:
 VIDEO_DIR = (ROOT / video_folder).resolve()
 VIDEO_DIR.mkdir(parents=True, exist_ok=True)
 
+POSTER_DIR = (ROOT / (os.getenv("POSTER_DIR") or "storage/posters")).resolve()
+POSTER_DIR.mkdir(parents=True, exist_ok=True)
+MAX_POSTER_BYTES = 5 * 1024 * 1024
+MAX_POSTER_PIXELS = 20_000_000
+POSTER_TYPES = {".jpg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}
+
 app = FastAPI(title="FangFlix API")
+
+origins = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "PUT", "DELETE"],
+    allow_headers=["*"],
+)
 
 
 def find_movie(movie_id: int, db: Session) -> Movie:
@@ -124,3 +146,76 @@ def stream_video(movie_id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="Video file not found")
 
     return FileResponse(path, media_type="video/mp4")
+
+
+def read_poster(file: UploadFile) -> tuple[bytes, str]:
+    """Check the actual image content and derive the extension from its format."""
+    data = file.file.read(MAX_POSTER_BYTES + 1)
+    if len(data) > MAX_POSTER_BYTES:
+        raise HTTPException(413, "Poster must be 5 MiB or smaller.")
+
+    extensions = {"JPEG": ".jpg", "PNG": ".png", "WEBP": ".webp"}
+    try:
+        with Image.open(BytesIO(data), formats=list(extensions)) as image:
+            if image.width * image.height > MAX_POSTER_PIXELS:
+                raise HTTPException(413, "Poster must be 20 megapixels or smaller.")
+            if getattr(image, "is_animated", False):
+                raise HTTPException(415, "Choose a still image for the poster.")
+            suffix = extensions[image.format]
+            image.verify()
+
+        # Reopen after verify() to make sure the pixels can be decoded too.
+        with Image.open(BytesIO(data), formats=list(extensions)) as image:
+            image.load()
+    except Image.DecompressionBombError as exc:
+        raise HTTPException(413, "Poster dimensions are too large.") from exc
+    except (OSError, ValueError, SyntaxError, EOFError) as exc:
+        raise HTTPException(415, "Choose a valid JPEG, PNG or WebP poster.") from exc
+
+    return data, suffix
+
+
+@app.post("/movies/{movie_id}/poster", status_code=201)
+def upload_poster(movie_id: int, file: UploadFile, db: Session = Depends(get_db)):
+    """Attach a poster. Like video uploads, earlier copies stay on disk."""
+    movie = find_movie(movie_id, db)
+    data, suffix = read_poster(file)
+    filename = f"{movie_id}-{uuid4().hex}{suffix}"
+    destination = POSTER_DIR / filename
+    created = False
+    try:
+        with destination.open("xb") as output:
+            created = True
+            output.write(data)
+        movie.poster_path = filename
+        db.commit()
+    except Exception:
+        db.rollback()
+        if created:
+            destination.unlink(missing_ok=True)
+        raise
+
+    return {
+        "message": "Poster uploaded successfully",
+        "movie_id": movie_id,
+        "poster_path": filename,
+        "poster_url": f"/movies/{movie_id}/poster",
+    }
+
+
+@app.get("/movies/{movie_id}/poster", response_class=FileResponse)
+def get_poster(movie_id: int, db: Session = Depends(get_db)):
+    movie = find_movie(movie_id, db)
+    if not movie.poster_path:
+        raise HTTPException(404, "No poster uploaded for this movie")
+
+    path = (POSTER_DIR / movie.poster_path).resolve()
+    media_type = POSTER_TYPES.get(path.suffix.lower())
+    if path.parent != POSTER_DIR or not media_type or not path.is_file():
+        raise HTTPException(404, "Poster file not found")
+
+    return FileResponse(
+        path,
+        media_type=media_type,
+        headers={"Cache-Control": "no-cache", "X-Content-Type-Options": "nosniff"},
+    )
